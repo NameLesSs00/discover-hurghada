@@ -1,0 +1,99 @@
+"use client";
+
+import Image from "next/image";
+import { motion } from "framer-motion";
+import type { Trip } from "@/types/trip";
+import { formatDuration, formatPrice } from "@/lib/format";
+import { CalendarIcon, ClockIcon, StarIcon, WhatsAppIcon } from "@/components/ui/Icons";
+
+interface TripCardProps {
+  trip: Trip;
+  onBook: (trip: Trip) => void;
+  onViewDetails: (trip: Trip) => void;
+}
+
+export function TripCard({ trip, onBook, onViewDetails }: TripCardProps) {
+  return (
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.25 }}
+      className="group flex flex-col overflow-hidden rounded-3xl border border-sea-900/10 bg-white shadow-[var(--shadow-card)] transition-shadow duration-300 hover:shadow-[var(--shadow-card-hover)]"
+    >
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-sea-950">
+        <Image
+          src={trip.images[0]}
+          alt={trip.title}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink-900/55 via-transparent to-transparent" />
+
+        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+          <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-sea-700 shadow-xs backdrop-blur-xs">
+            {trip.category}
+          </span>
+          {trip.badge && (
+            <span className="rounded-full bg-coral-500 px-3 py-1 text-xs font-semibold text-white shadow-xs">
+              {trip.badge}
+            </span>
+          )}
+        </div>
+
+        <div className="absolute right-3 bottom-3 rounded-2xl bg-white/95 px-3 py-1.5 text-right shadow-md backdrop-blur-xs">
+          <span className="block text-[10px] font-medium text-ink-500 uppercase">From</span>
+          <span className="text-lg font-extrabold leading-none text-coral-600">
+            {formatPrice(trip.price)}
+          </span>
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-center justify-between gap-2 text-xs text-ink-500">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1">
+              <ClockIcon className="h-3.5 w-3.5 text-sea-600" />
+              {trip.startTime}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <CalendarIcon className="h-3.5 w-3.5 text-sea-600" />
+              {formatDuration(trip.duration)}
+            </span>
+          </div>
+          <span className="inline-flex items-center gap-1 font-semibold text-ink-900">
+            <StarIcon className="h-3.5 w-3.5 text-sun-400" />
+            {trip.rating.toFixed(1)}
+          </span>
+        </div>
+
+        <h3 className="mt-2.5 text-lg font-bold tracking-tight text-ink-900 transition group-hover:text-sea-700">
+          {trip.title}
+        </h3>
+        <p className="mt-1.5 flex-1 text-sm leading-relaxed text-ink-700">
+          {trip.shortDescription}
+        </p>
+
+        <div className="mt-5 grid grid-cols-1 gap-2.5 pt-4 border-t border-sea-900/10 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => onBook(trip)}
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-coral-500 px-4 text-xs font-semibold text-white shadow-xs transition hover:bg-coral-600 active:scale-[0.98]"
+          >
+            <WhatsAppIcon className="h-4 w-4 shrink-0" />
+            <span>Book on WhatsApp</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onViewDetails(trip)}
+            className="inline-flex h-11 items-center justify-center rounded-full border border-sea-500/40 bg-sea-50/50 px-4 text-xs font-semibold text-sea-700 transition hover:border-sea-600 hover:bg-sea-500 hover:text-white active:scale-[0.98]"
+          >
+            View Trip Details
+          </button>
+        </div>
+      </div>
+    </motion.article>
+  );
+}

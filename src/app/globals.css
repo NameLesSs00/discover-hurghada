@@ -1,26 +1,77 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* Brand: sampled from the official Discover Hurghada logo */
+  --color-sea-50: #eefafb;
+  --color-sea-100: #d3f1f3;
+  --color-sea-200: #a9e2e6;
+  --color-sea-300: #74ccd3;
+  --color-sea-400: #3fb3bd;
+  --color-sea-500: #239ca7;
+  --color-sea-600: #1d7f89;
+  --color-sea-700: #1c6770;
+  --color-sea-800: #1c545c;
+  --color-sea-900: #1a464d;
+  --color-sea-950: #0b2d33;
+
+  --color-coral-50: #fdf1ec;
+  --color-coral-100: #fbdccf;
+  --color-coral-400: #f07a50;
+  --color-coral-500: #e85d2e;
+  --color-coral-600: #d14a1d;
+  --color-coral-700: #ad3a14;
+
+  --color-sun-50: #fef6ea;
+  --color-sun-100: #fde8c8;
+  --color-sun-300: #f9c27a;
+  --color-sun-400: #f6a643;
+  --color-sun-500: #eb8f1f;
+
+  --color-sand-50: #fffbf4;
+  --color-sand-100: #fdf6e9;
+  --color-sand-200: #f8ead0;
+
+  --color-ink-900: #10272c;
+  --color-ink-700: #33494e;
+  --color-ink-500: #5f7377;
+  --color-ink-300: #a3b2b5;
+
+  --font-sans: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(16 39 44 / 0.04), 0 8px 24px -8px rgb(16 39 44 / 0.12);
+  --shadow-card-hover: 0 2px 4px rgb(16 39 44 / 0.06), 0 20px 40px -12px rgb(16 39 44 / 0.22);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-sand-50);
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+section[id] {
+  scroll-margin-top: 76px;
+}
+
+::selection {
+  background: var(--color-sea-200);
+  color: var(--color-ink-900);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
 }

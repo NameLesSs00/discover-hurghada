@@ -1,0 +1,85 @@
+"use client";
+
+import Image from "next/image";
+import { motion } from "framer-motion";
+import { generalWhatsappUrl } from "@/lib/whatsapp";
+import { ArrowRightIcon, CheckIcon, WhatsAppIcon } from "@/components/ui/Icons";
+
+const TRUST_CHIPS = [
+  "Free Hurghada Hotel Pick-Up",
+  "Instant WhatsApp Confirmation",
+  "Licensed Local Guides",
+];
+
+export function Hero() {
+  return (
+    <section
+      id="top"
+      className="relative flex min-h-[46vh] items-center overflow-hidden bg-sea-950 py-12 sm:min-h-[44vh] sm:py-16"
+    >
+      <Image
+        src="/images/sections/hero.jpg"
+        alt="Turquoise Red Sea waters and sandy island shoreline in Hurghada, Egypt"
+        fill
+        preload
+        fetchPriority="high"
+        sizes="100vw"
+        quality={85}
+        className="object-cover object-center"
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-sea-950/90 via-sea-950/70 to-sea-900/35" />
+
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="max-w-2xl"
+        >
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-sun-300 uppercase backdrop-blur-xs">
+            Explore. Relax. Enjoy.
+          </span>
+
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
+            Hurghada Trips &amp; Red Sea Excursions
+          </h1>
+
+          <p className="mt-3 text-base leading-relaxed text-sand-100/90 sm:text-lg">
+            Island hopping, coral reef snorkeling, desert safaris, and iconic day trips
+            to Luxor and Cairo — curated by locals in Hurghada.
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <a
+              href="#trips"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-coral-500 px-6 text-sm font-semibold text-white shadow-lg transition hover:bg-coral-600 active:scale-[0.98]"
+            >
+              <span>Browse Trips</span>
+              <ArrowRightIcon className="h-4 w-4" />
+            </a>
+            <a
+              href={generalWhatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-12 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20 active:scale-[0.98]"
+            >
+              <WhatsAppIcon className="h-4 w-4" />
+              <span>Book on WhatsApp</span>
+            </a>
+          </div>
+
+          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-sand-100/90 sm:text-sm">
+            {TRUST_CHIPS.map((chip) => (
+              <li key={chip} className="inline-flex items-center gap-1.5">
+                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-sea-500 text-white">
+                  <CheckIcon className="h-3 w-3" />
+                </span>
+                {chip}
+              </li>
+            ))}
+          </ul>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
