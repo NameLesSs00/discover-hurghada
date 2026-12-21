@@ -49,7 +49,7 @@ export function ImageBanner() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.4 }}
-            className="inline-block rounded-full bg-sun-400/25 px-3.5 py-1 text-xs font-bold tracking-widest text-sun-300 uppercase backdrop-blur-xs"
+            className="inline-flex items-center rounded-full bg-sun-400 px-4 py-1.5 text-xs font-extrabold leading-none tracking-wider text-ink-900 uppercase shadow-sm"
           >
             The Red Sea &amp; Beyond
           </motion.span>

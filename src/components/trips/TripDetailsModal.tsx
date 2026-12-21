@@ -1,9 +1,11 @@
 "use client";
 
+import { useRef } from "react";
 import type { Trip } from "@/types/trip";
 import { formatDuration, formatPrice } from "@/lib/format";
 import { Modal } from "@/components/ui/Modal";
 import { Gallery } from "@/components/trips/Gallery";
+import { BookingForm } from "@/components/trips/BookingForm";
 import {
   BackpackIcon,
   CalendarIcon,
@@ -20,36 +22,52 @@ import {
 interface TripDetailsModalProps {
   trip: Trip | null;
   onClose: () => void;
-  onBook: (trip: Trip) => void;
 }
 
-export function TripDetailsModal({ trip, onClose, onBook }: TripDetailsModalProps) {
+export function TripDetailsModal({ trip, onClose }: TripDetailsModalProps) {
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const bookingSectionRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBooking = () => {
+    const container = scrollContainerRef.current;
+    const target = bookingSectionRef.current;
+    if (container && target) {
+      container.scrollTo({
+        top: target.offsetTop - 16,
+        behavior: "smooth",
+      });
+    }
+  };
+
   return (
     <Modal open={Boolean(trip)} onClose={onClose} title={trip?.title ?? "Trip Details"} size="xl">
       {trip && (
         <div className="flex h-full min-h-0 flex-col">
-          {/* Scrollable Body */}
-          <div className="flex-1 overflow-y-auto px-4 pt-5 pb-6 sm:px-8 sm:pt-7">
+          {/* Scrollable Content Area (Details + Booking Form directly below) */}
+          <div
+            ref={scrollContainerRef}
+            className="flex-1 overflow-y-auto px-4 pt-5 pb-8 sm:px-8 sm:pt-7"
+          >
             <div className="pr-10">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-sea-50 px-3 py-1 text-xs font-semibold text-sea-700">
+                <span className="inline-flex items-center rounded-full bg-sea-600 px-3 py-1 text-xs font-bold leading-none text-white">
                   {trip.category}
                 </span>
                 {trip.badge && (
-                  <span className="rounded-full bg-sun-100 px-3 py-1 text-xs font-semibold text-coral-700">
+                  <span className="inline-flex items-center rounded-full bg-coral-500 px-3 py-1 text-xs font-bold leading-none text-white">
                     {trip.badge}
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink-700">
-                  <StarIcon className="h-3.5 w-3.5 text-sun-400" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-sand-100 px-2.5 py-1 text-xs font-bold leading-none text-ink-900">
+                  <StarIcon className="h-3.5 w-3.5 text-sun-500" />
                   {trip.rating.toFixed(1)} ({trip.reviews} reviews)
                 </span>
               </div>
 
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink-900 sm:text-3xl">
+              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-ink-900 sm:text-3xl">
                 {trip.title}
               </h2>
-              <p className="mt-1 text-sm text-ink-500 sm:text-base">{trip.tagline}</p>
+              <p className="mt-1 text-sm text-ink-600 sm:text-base">{trip.tagline}</p>
             </div>
 
             <div className="mt-5">
@@ -57,35 +75,54 @@ export function TripDetailsModal({ trip, onClose, onBook }: TripDetailsModalProp
             </div>
 
             {/* Key Facts */}
-            <div className="mt-6 grid grid-cols-2 gap-3 rounded-2xl border border-sea-900/10 bg-sand-100/70 p-4 sm:grid-cols-4">
-              <div className="flex items-start gap-2.5">
-                <ClockIcon className="mt-0.5 h-4 w-4 shrink-0 text-sea-600" />
-                <div>
-                  <p className="text-xs font-medium text-ink-500">Start Time</p>
-                  <p className="text-sm font-semibold text-ink-900">{trip.startTime}</p>
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="flex items-center gap-3 rounded-2xl border border-sea-900/10 bg-sand-50 px-4 py-3.5 shadow-2xs">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sea-100/80 text-sea-700">
+                  <ClockIcon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold tracking-wider text-ink-500 uppercase">
+                    Start Time
+                  </p>
+                  <p className="truncate text-sm font-bold text-ink-900">{trip.startTime}</p>
                 </div>
               </div>
-              <div className="flex items-start gap-2.5">
-                <CalendarIcon className="mt-0.5 h-4 w-4 shrink-0 text-sea-600" />
-                <div>
-                  <p className="text-xs font-medium text-ink-500">Duration</p>
-                  <p className="text-sm font-semibold text-ink-900">
+
+              <div className="flex items-center gap-3 rounded-2xl border border-sea-900/10 bg-sand-50 px-4 py-3.5 shadow-2xs">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sun-100 text-coral-600">
+                  <CalendarIcon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold tracking-wider text-ink-500 uppercase">
+                    Duration
+                  </p>
+                  <p className="truncate text-sm font-bold text-ink-900">
                     {formatDuration(trip.duration)}
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-2.5">
-                <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-sea-600" />
-                <div>
-                  <p className="text-xs font-medium text-ink-500">Pick-Up</p>
-                  <p className="text-sm font-semibold text-ink-900">{trip.pickup}</p>
+
+              <div className="flex items-center gap-3 rounded-2xl border border-sea-900/10 bg-sand-50 px-4 py-3.5 shadow-2xs">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-coral-100/80 text-coral-600">
+                  <MapPinIcon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold tracking-wider text-ink-500 uppercase">
+                    Pick-Up
+                  </p>
+                  <p className="text-sm font-bold leading-snug text-ink-900">{trip.pickup}</p>
                 </div>
               </div>
-              <div className="flex items-start gap-2.5">
-                <UsersIcon className="mt-0.5 h-4 w-4 shrink-0 text-sea-600" />
-                <div>
-                  <p className="text-xs font-medium text-ink-500">Group Size</p>
-                  <p className="text-sm font-semibold text-ink-900">{trip.groupSize}</p>
+
+              <div className="flex items-center gap-3 rounded-2xl border border-sea-900/10 bg-sand-50 px-4 py-3.5 shadow-2xs">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sea-100/80 text-sea-700">
+                  <UsersIcon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold tracking-wider text-ink-500 uppercase">
+                    Group Size
+                  </p>
+                  <p className="text-sm font-bold leading-snug text-ink-900">{trip.groupSize}</p>
                 </div>
               </div>
             </div>
@@ -121,19 +158,48 @@ export function TripDetailsModal({ trip, onClose, onBook }: TripDetailsModalProp
 
             {/* Itinerary */}
             {trip.itinerary.length > 0 && (
-              <div className="mt-7">
-                <h3 className="text-lg font-bold text-ink-900">Trip Schedule</h3>
-                <ol className="mt-3 space-y-3 border-l-2 border-sea-200 pl-5">
-                  {trip.itinerary.map((step, i) => (
-                    <li key={i} className="relative">
-                      <span className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full border-2 border-white bg-sea-500" />
-                      <p className="text-xs font-semibold text-sea-700 uppercase">
-                        {step.time}
-                      </p>
-                      <p className="text-sm font-bold text-ink-900">{step.title}</p>
-                      <p className="mt-0.5 text-sm text-ink-700">{step.description}</p>
-                    </li>
-                  ))}
+              <div className="mt-7 rounded-2xl border border-sea-900/10 bg-sand-50/80 p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="flex items-center gap-2 text-lg font-bold text-ink-900">
+                    <ClockIcon className="h-5 w-5 text-sea-600" />
+                    Trip Schedule
+                  </h3>
+                  <span className="inline-flex items-center rounded-full bg-sea-600 px-3 py-1 text-xs font-bold leading-none text-white">
+                    {trip.itinerary.length} stops · {formatDuration(trip.duration)}
+                  </span>
+                </div>
+
+                <ol className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {trip.itinerary.map((step, i) => {
+                    const isLast = i === trip.itinerary.length - 1;
+                    return (
+                      <li
+                        key={i}
+                        className="flex items-start gap-3.5 rounded-2xl border border-sea-900/10 bg-white p-4 shadow-2xs transition hover:border-sea-400/50 hover:shadow-xs"
+                      >
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold ${
+                            isLast
+                              ? "bg-coral-500 text-white"
+                              : "bg-sea-100 text-sea-800"
+                          }`}
+                        >
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <span className="inline-flex items-center rounded-full bg-sand-100 px-2.5 py-0.5 text-[11px] font-bold leading-none text-sea-800">
+                            {step.time}
+                          </span>
+                          <p className="mt-1.5 text-sm font-bold text-ink-900">
+                            {step.title}
+                          </p>
+                          <p className="mt-0.5 text-xs leading-relaxed text-ink-600 sm:text-sm">
+                            {step.description}
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ol>
               </div>
             )}
@@ -175,17 +241,49 @@ export function TripDetailsModal({ trip, onClose, onBook }: TripDetailsModalProp
                 {trip.whatToBring.map((item) => (
                   <span
                     key={item}
-                    className="rounded-full border border-sea-900/10 bg-sand-100 px-3.5 py-1.5 text-xs font-medium text-ink-900 sm:text-sm"
+                    className="inline-flex items-center rounded-full border border-sea-900/15 bg-sand-100 px-3.5 py-1.5 text-xs font-semibold leading-none text-ink-900"
                   >
                     {item}
                   </span>
                 ))}
               </div>
             </div>
+
+            {/* Scrollable Inline Booking Form Section */}
+            <div
+              ref={bookingSectionRef}
+              id="details-booking"
+              className="mt-9 rounded-3xl border border-sea-500/25 bg-sand-100/60 p-5 shadow-sm sm:p-6"
+            >
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-sea-900/10 pb-3">
+                <div>
+                  <span className="inline-flex items-center rounded-full bg-sea-600 px-3 py-1 text-[11px] font-bold leading-none text-white uppercase">
+                    Book This Trip
+                  </span>
+                  <h3 className="mt-2 text-xl font-extrabold tracking-tight text-ink-900">
+                    Reserve {trip.title}
+                  </h3>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs font-medium text-ink-500">From</p>
+                  <p className="text-xl font-extrabold leading-none text-coral-600">
+                    {formatPrice(trip.price)}
+                    <span className="text-xs font-normal text-ink-500"> / {trip.price.unit}</span>
+                  </p>
+                </div>
+              </div>
+
+              <BookingForm
+                key={trip.id}
+                trip={trip}
+                idPrefix="details-book"
+                compact
+              />
+            </div>
           </div>
 
-          {/* Sticky Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sea-900/10 bg-white px-4 py-4 shadow-[0_-4px_16px_rgb(16_39_44/0.06)] sm:px-8">
+          {/* Sticky Footer that smoothly scrolls to the form below */}
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-sea-900/10 bg-white px-4 py-3.5 shadow-[0_-4px_16px_rgb(16_39_44/0.06)] sm:px-8">
             <div>
               <p className="text-xs font-medium text-ink-500">Price per {trip.price.unit}</p>
               <p className="text-2xl font-extrabold text-ink-900">
@@ -194,11 +292,11 @@ export function TripDetailsModal({ trip, onClose, onBook }: TripDetailsModalProp
             </div>
             <button
               type="button"
-              onClick={() => onBook(trip)}
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-coral-500 px-6 text-sm font-semibold text-white shadow-md transition hover:bg-coral-600 active:scale-[0.98]"
+              onClick={scrollToBooking}
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-coral-500 px-6 text-sm font-semibold text-white shadow-md transition hover:bg-coral-600 active:scale-[0.98]"
             >
-              <WhatsAppIcon className="h-5 w-5" />
-              <span>Book Now on WhatsApp</span>
+              <WhatsAppIcon className="h-4.5 w-4.5" />
+              <span>Book Below on WhatsApp</span>
             </button>
           </div>
         </div>

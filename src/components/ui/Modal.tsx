@@ -63,8 +63,8 @@ export function Modal({ open, onClose, title, size = "md", children }: ModalProp
             transition={{ duration: 0.22, ease: "easeOut" }}
             className={`relative z-10 flex w-full flex-col overflow-hidden bg-white shadow-2xl outline-none ${
               size === "xl"
-                ? "h-[94dvh] rounded-t-3xl sm:h-auto sm:max-h-[90dvh] sm:max-w-5xl sm:rounded-3xl"
-                : "max-h-[92dvh] rounded-t-3xl sm:max-w-lg sm:rounded-3xl"
+                ? "h-[94dvh] rounded-t-3xl sm:h-[88dvh] sm:max-w-5xl sm:rounded-3xl"
+                : "max-h-[90dvh] rounded-t-3xl sm:max-w-lg sm:rounded-3xl"
             }`}
           >
             <button

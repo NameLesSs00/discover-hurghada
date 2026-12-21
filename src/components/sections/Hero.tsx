@@ -58,9 +58,9 @@ export function Hero() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: "easeOut" }}
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-sun-300 uppercase backdrop-blur-xs"
+            className="inline-flex items-center gap-2 rounded-full bg-sun-400 px-4 py-1.5 text-xs font-extrabold leading-none tracking-wider text-ink-900 uppercase shadow-sm"
           >
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sun-300" />
+            <span className="h-2 w-2 animate-pulse rounded-full bg-coral-600" />
             Explore. Relax. Enjoy.
           </motion.span>
 

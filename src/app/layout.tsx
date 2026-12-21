@@ -20,12 +20,23 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
+  applicationName: siteConfig.name,
   title: {
     default: siteConfig.title,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
   keywords: [...siteConfig.keywords],
+  authors: [{ name: siteConfig.name, url: siteConfig.mainSite }],
+  creator: siteConfig.name,
+  publisher: siteConfig.name,
+  category: "travel",
+  referrer: "origin-when-cross-origin",
+  formatDetection: {
+    telephone: true,
+    email: true,
+    address: true,
+  },
   alternates: {
     canonical: "/",
   },
@@ -33,6 +44,7 @@ export const metadata: Metadata = {
     icon: [
       { url: "/brand/icon-32.png", sizes: "32x32", type: "image/png" },
       { url: "/brand/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/brand/icon-270.png", sizes: "270x270", type: "image/png" },
     ],
     apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
@@ -48,6 +60,7 @@ export const metadata: Metadata = {
         url: "/images/og-best-tours-red-sea.jpg",
         width: 1024,
         height: 1024,
+        type: "image/jpeg",
         alt: "Discover Hurghada — Best Tours & Red Sea Adventures",
       },
     ],
@@ -56,7 +69,12 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteConfig.title,
     description: siteConfig.description,
-    images: ["/images/og-best-tours-red-sea.jpg"],
+    images: [
+      {
+        url: "/images/og-best-tours-red-sea.jpg",
+        alt: "Discover Hurghada — Best Tours & Red Sea Adventures",
+      },
+    ],
   },
   robots: {
     index: true,
@@ -66,6 +84,7 @@ export const metadata: Metadata = {
       follow: true,
       "max-image-preview": "large",
       "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
 };

@@ -16,13 +16,12 @@ export function TripCard({ trip, onBook, onViewDetails }: TripCardProps) {
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, y: 24, scale: 0.98 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.15 }}
+      initial={{ opacity: 1, y: 0, scale: 1 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
       whileHover={{ y: -6 }}
       transition={{ type: "spring", stiffness: 260, damping: 24 }}
-      className="group flex flex-col overflow-hidden rounded-3xl border border-sea-900/10 bg-white shadow-[var(--shadow-card)] transition-shadow duration-300 hover:shadow-[var(--shadow-card-hover)]"
+      className="group flex h-full w-full flex-col overflow-hidden rounded-3xl border border-sea-900/10 bg-white shadow-[var(--shadow-card)] transition-shadow duration-300 hover:shadow-[var(--shadow-card-hover)]"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-sea-950">
         <Image
@@ -34,12 +33,12 @@ export function TripCard({ trip, onBook, onViewDetails }: TripCardProps) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-900/60 via-transparent to-transparent" />
 
-        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-          <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-sea-700 shadow-xs backdrop-blur-xs">
+        <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center rounded-full bg-white px-3 py-1.5 text-xs font-bold leading-none text-sea-800 shadow-sm">
             {trip.category}
           </span>
           {trip.badge && (
-            <span className="rounded-full bg-coral-500 px-3 py-1 text-xs font-semibold text-white shadow-xs">
+            <span className="inline-flex items-center rounded-full bg-coral-500 px-3 py-1.5 text-xs font-bold leading-none text-white shadow-sm">
               {trip.badge}
             </span>
           )}
