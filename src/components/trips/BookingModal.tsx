@@ -20,7 +20,7 @@ export function BookingModal({ trip, onClose }: BookingModalProps) {
       size="md"
     >
       {trip && (
-        <div className="flex max-h-[90dvh] flex-col">
+        <div className="flex h-full min-h-0 flex-col sm:h-auto sm:max-h-[90dvh]">
           <div className="shrink-0 border-b border-sea-900/10 bg-sand-100 px-5 py-4 pr-14">
             <span className="inline-flex items-center rounded-full bg-sea-600 px-3 py-1 text-[11px] font-bold leading-none text-white uppercase">
               WhatsApp Booking

@@ -81,7 +81,7 @@ export function TripCard({ trip, onBook, onViewDetails }: TripCardProps) {
           <button
             type="button"
             onClick={() => onBook(trip)}
-            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-coral-500 px-4 text-xs font-semibold text-white shadow-xs transition hover:bg-coral-600 active:scale-[0.97]"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-whatsapp px-4 text-xs font-semibold text-white shadow-xs transition hover:bg-whatsapp-hover active:scale-[0.97]"
           >
             <WhatsAppIcon className="h-4 w-4 shrink-0" />
             <span>Book on WhatsApp</span>

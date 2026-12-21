@@ -36,6 +36,9 @@
   --color-ink-500: #5f7377;
   --color-ink-300: #a3b2b5;
 
+  --color-whatsapp: #1fa855;
+  --color-whatsapp-hover: #178b45;
+
   --font-sans: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
 
   --shadow-card: 0 1px 2px rgb(16 39 44 / 0.04), 0 8px 24px -8px rgb(16 39 44 / 0.12);

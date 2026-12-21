@@ -64,7 +64,7 @@ export function Modal({ open, onClose, title, size = "md", children }: ModalProp
             className={`relative z-10 flex w-full flex-col overflow-hidden bg-white shadow-2xl outline-none ${
               size === "xl"
                 ? "h-[100dvh] rounded-none pt-[env(safe-area-inset-top)] sm:h-[88dvh] sm:max-w-5xl sm:rounded-3xl sm:pt-0"
-                : "max-h-[92dvh] rounded-t-3xl pb-[env(safe-area-inset-bottom)] sm:max-w-lg sm:rounded-3xl sm:pb-0"
+                : "h-[100dvh] rounded-none pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:h-auto sm:max-h-[90dvh] sm:max-w-lg sm:rounded-3xl sm:pt-0 sm:pb-0"
             }`}
           >
             <button

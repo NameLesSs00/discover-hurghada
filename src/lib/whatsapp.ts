@@ -5,6 +5,7 @@ import type { Trip } from "@/types/trip";
 export interface BookingDetails {
   fullName: string;
   phone: string;
+  tripDate?: string;
   guests?: number;
   email?: string;
   pickupLocation?: string;
@@ -31,6 +32,7 @@ export function buildBookingMessage(trip: Trip, details: BookingDetails): string
     "Hello Discover Hurghada! I would like to book a trip.",
     "",
     `*Trip:* ${trip.title}`,
+    ...(details.tripDate ? [`*Preferred date:* ${details.tripDate}`] : []),
     `*Price:* ${formatPrice(trip.price)} per ${trip.price.unit}`,
     `*Guests:* ${guestCount}`,
     `*Estimated total:* ${total}`,

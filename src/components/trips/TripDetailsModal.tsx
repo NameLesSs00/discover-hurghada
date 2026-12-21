@@ -293,7 +293,7 @@ export function TripDetailsModal({ trip, onClose }: TripDetailsModalProps) {
             <button
               type="button"
               onClick={scrollToBooking}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-coral-500 px-6 text-sm font-semibold text-white shadow-md transition hover:bg-coral-600 active:scale-[0.98]"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-whatsapp px-6 text-sm font-semibold text-white shadow-md transition hover:bg-whatsapp-hover active:scale-[0.98]"
             >
               <WhatsAppIcon className="h-4.5 w-4.5" />
               <span>Book Below on WhatsApp</span>

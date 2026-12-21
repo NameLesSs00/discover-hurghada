@@ -1,10 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import type { Trip } from "@/types/trip";
 import { bookingWhatsappUrl } from "@/lib/whatsapp";
 import { UsersIcon, WhatsAppIcon } from "@/components/ui/Icons";
+import { DatePicker } from "@/components/ui/DatePicker";
+
+function getTomorrowIso(): string {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const year = tomorrow.getFullYear();
+  const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+  const day = String(tomorrow.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 interface BookingFormProps {
   trip: Trip;
@@ -21,19 +31,31 @@ export function BookingForm({
 }: BookingFormProps) {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [tripDate, setTripDate] = useState("");
+  const [minDate, setMinDate] = useState("");
   const [guests, setGuests] = useState(2);
   const [email, setEmail] = useState("");
   const [pickupLocation, setPickupLocation] = useState("");
   const [hotelName, setHotelName] = useState("");
   const [roomNumber, setRoomNumber] = useState("");
   const [notes, setNotes] = useState("");
-  const [errors, setErrors] = useState<{ fullName?: string; phone?: string; email?: string }>({});
+  const [errors, setErrors] = useState<{
+    fullName?: string;
+    phone?: string;
+    tripDate?: string;
+    email?: string;
+  }>({});
+
+  useEffect(() => {
+    setMinDate(getTomorrowIso());
+  }, []);
 
   const totalEstimate = `€${trip.price.amount * guests}`;
 
   const resetForm = () => {
     setFullName("");
     setPhone("");
+    setTripDate("");
     setGuests(2);
     setEmail("");
     setPickupLocation("");
@@ -46,16 +68,27 @@ export function BookingForm({
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const nextErrors: { fullName?: string; phone?: string; email?: string } = {};
+    const nextErrors: {
+      fullName?: string;
+      phone?: string;
+      tripDate?: string;
+      email?: string;
+    } = {};
     const trimmedName = fullName.trim();
     const trimmedPhone = phone.trim();
     const trimmedEmail = email.trim();
+    const earliestDate = minDate || getTomorrowIso();
 
     if (trimmedName.length < 2) {
       nextErrors.fullName = "Required (min 2 letters).";
     }
     if (!/^[+\d\s()-]{7,22}$/.test(trimmedPhone)) {
       nextErrors.phone = "Enter a valid phone number.";
+    }
+    if (!tripDate) {
+      nextErrors.tripDate = "Please choose a trip date.";
+    } else if (tripDate < earliestDate) {
+      nextErrors.tripDate = "Please choose a future date (tomorrow or later).";
     }
     if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       nextErrors.email = "Enter a valid email address.";
@@ -70,6 +103,7 @@ export function BookingForm({
     const url = bookingWhatsappUrl(trip, {
       fullName: trimmedName,
       phone: trimmedPhone,
+      tripDate,
       guests,
       email: trimmedEmail || undefined,
       pickupLocation: pickupLocation.trim() || undefined,
@@ -80,7 +114,7 @@ export function BookingForm({
 
     window.open(url, "_blank", "noopener,noreferrer");
     toast.success("Opening WhatsApp with your booking details!", {
-      description: `${trip.title} for ${guests} ${guests === 1 ? "guest" : "guests"}.`,
+      description: `${trip.title} on ${tripDate} for ${guests} ${guests === 1 ? "guest" : "guests"}.`,
     });
     resetForm();
     onSuccess?.();
@@ -93,43 +127,59 @@ export function BookingForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className={compact ? "space-y-3" : "space-y-4"}>
-      {/* Guests stepper */}
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-sea-900/10 bg-sea-50/70 px-3.5 py-2">
-        <div className="flex items-center gap-2">
-          <UsersIcon className="h-4 w-4 text-sea-600" />
-          <div className="leading-tight">
-            <p className="text-xs font-semibold text-ink-900">Guests</p>
-            <p className="text-[11px] text-ink-500">
-              Total: <strong className="text-coral-600">{totalEstimate}</strong>
-            </p>
+      {/* Guests stepper + Trip Date (matching symmetrical cards) */}
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-sea-900/10 bg-sea-50/70 px-3.5 py-2.5">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-sea-600 shadow-2xs">
+              <UsersIcon className="h-4 w-4" />
+            </span>
+            <div className="leading-tight">
+              <p className="text-xs font-semibold text-ink-900">Guests</p>
+              <p className="text-[11px] text-ink-500">
+                Total: <strong className="text-coral-600">{totalEstimate}</strong>
+              </p>
+            </div>
+          </div>
+          <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-sea-900/10 bg-white p-0.5 shadow-xs">
+            <button
+              type="button"
+              aria-label="Decrease guests"
+              disabled={guests <= 1}
+              onClick={() => setGuests((g) => Math.max(1, g - 1))}
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-sand-100 text-sm font-bold text-ink-900 transition hover:bg-sea-100 hover:text-sea-800 disabled:opacity-40"
+            >
+              −
+            </button>
+            <span
+              aria-live="polite"
+              className="min-w-[2ch] text-center text-xs font-extrabold text-ink-900"
+            >
+              {guests}
+            </span>
+            <button
+              type="button"
+              aria-label="Increase guests"
+              disabled={guests >= 20}
+              onClick={() => setGuests((g) => Math.min(20, g + 1))}
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-sea-500 text-sm font-bold text-white transition hover:bg-sea-600 disabled:opacity-40"
+            >
+              +
+            </button>
           </div>
         </div>
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-sea-900/10 bg-white p-0.5 shadow-xs">
-          <button
-            type="button"
-            aria-label="Decrease guests"
-            disabled={guests <= 1}
-            onClick={() => setGuests((g) => Math.max(1, g - 1))}
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-sand-100 text-sm font-bold text-ink-900 transition hover:bg-sea-100 hover:text-sea-800 disabled:opacity-40"
-          >
-            −
-          </button>
-          <span
-            aria-live="polite"
-            className="min-w-[2ch] text-center text-xs font-extrabold text-ink-900"
-          >
-            {guests}
-          </span>
-          <button
-            type="button"
-            aria-label="Increase guests"
-            disabled={guests >= 20}
-            onClick={() => setGuests((g) => Math.min(20, g + 1))}
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-sea-500 text-sm font-bold text-white transition hover:bg-sea-600 disabled:opacity-40"
-          >
-            +
-          </button>
-        </div>
+
+        <DatePicker
+          id={`${idPrefix}-date`}
+          label="Trip Date"
+          required
+          value={tripDate}
+          onChange={(nextDate) => {
+            setTripDate(nextDate);
+            if (errors.tripDate) setErrors((p) => ({ ...p, tripDate: undefined }));
+          }}
+          error={errors.tripDate}
+        />
       </div>
 
       {/* Name + Phone */}
@@ -264,7 +314,7 @@ export function BookingForm({
 
       <button
         type="submit"
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-coral-500 px-5 text-sm font-semibold text-white shadow-md transition hover:bg-coral-600 active:scale-[0.99]"
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-5 text-sm font-semibold text-white shadow-md transition hover:bg-whatsapp-hover active:scale-[0.99]"
       >
         <WhatsAppIcon className="h-4.5 w-4.5" />
         <span>Send Booking on WhatsApp ({totalEstimate})</span>

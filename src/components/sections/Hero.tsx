@@ -100,7 +100,7 @@ export function Hero() {
               href={generalWhatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-12 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20 active:scale-[0.98]"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-whatsapp px-6 text-sm font-semibold text-white shadow-lg transition hover:bg-whatsapp-hover active:scale-[0.98]"
             >
               <WhatsAppIcon className="h-4 w-4" />
               <span>Book on WhatsApp</span>

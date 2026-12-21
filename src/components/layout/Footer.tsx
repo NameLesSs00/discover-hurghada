@@ -100,7 +100,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Message Discover Hurghada on WhatsApp"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-sand-100 transition hover:border-sea-400 hover:bg-sea-500 hover:text-white"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-whatsapp text-white shadow-sm transition hover:bg-whatsapp-hover"
               >
                 <WhatsAppIcon className="h-5 w-5" />
               </a>
@@ -110,7 +110,17 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-sand-200/65 sm:flex-row">
           <p>© 2026 {siteConfig.name}. All rights reserved.</p>
-          <p>{siteConfig.tagline}</p>
+          <p>
+            Powered by{" "}
+            <a
+              href="https://tech-gear.net/en"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-sand-100 underline decoration-white/30 underline-offset-4 transition hover:text-sun-300 hover:decoration-sun-300"
+            >
+              Tech Gear Solutions
+            </a>
+          </p>
         </div>
       </div>
     </footer>

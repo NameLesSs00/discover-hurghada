@@ -105,7 +105,7 @@ export function Header() {
             href={generalWhatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-sea-500 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-sea-600 active:scale-[0.98] sm:px-5"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-whatsapp px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-whatsapp-hover active:scale-[0.98] sm:px-5"
           >
             <WhatsAppIcon className="h-4 w-4" />
             <span>Contact Us</span>
