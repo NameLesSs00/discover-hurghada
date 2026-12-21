@@ -283,7 +283,7 @@ export function TripDetailsModal({ trip, onClose }: TripDetailsModalProps) {
           </div>
 
           {/* Sticky Footer that smoothly scrolls to the form below */}
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-sea-900/10 bg-white px-4 py-3.5 shadow-[0_-4px_16px_rgb(16_39_44/0.06)] sm:px-8">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-sea-900/10 bg-white px-4 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgb(16_39_44/0.06)] sm:px-8 sm:py-3.5">
             <div>
               <p className="text-xs font-medium text-ink-500">Price per {trip.price.unit}</p>
               <p className="text-2xl font-extrabold text-ink-900">
