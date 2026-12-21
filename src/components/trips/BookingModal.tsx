@@ -6,7 +6,7 @@ import type { Trip } from "@/types/trip";
 import { formatDuration, formatPrice } from "@/lib/format";
 import { bookingWhatsappUrl } from "@/lib/whatsapp";
 import { Modal } from "@/components/ui/Modal";
-import { ClockIcon, WhatsAppIcon } from "@/components/ui/Icons";
+import { ClockIcon, UsersIcon, WhatsAppIcon } from "@/components/ui/Icons";
 
 interface BookingModalProps {
   trip: Trip | null;
@@ -16,19 +16,23 @@ interface BookingModalProps {
 export function BookingModal({ trip, onClose }: BookingModalProps) {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [guests, setGuests] = useState(2);
   const [email, setEmail] = useState("");
   const [pickupLocation, setPickupLocation] = useState("");
   const [hotelName, setHotelName] = useState("");
   const [roomNumber, setRoomNumber] = useState("");
+  const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<{ fullName?: string; phone?: string; email?: string }>({});
 
   const resetForm = () => {
     setFullName("");
     setPhone("");
+    setGuests(2);
     setEmail("");
     setPickupLocation("");
     setHotelName("");
     setRoomNumber("");
+    setNotes("");
     setErrors({});
   };
 
@@ -65,19 +69,23 @@ export function BookingModal({ trip, onClose }: BookingModalProps) {
     const url = bookingWhatsappUrl(trip, {
       fullName: trimmedName,
       phone: trimmedPhone,
+      guests,
       email: trimmedEmail || undefined,
       pickupLocation: pickupLocation.trim() || undefined,
       hotelName: hotelName.trim() || undefined,
       roomNumber: roomNumber.trim() || undefined,
+      notes: notes.trim() || undefined,
     });
 
     window.open(url, "_blank", "noopener,noreferrer");
     toast.success("Opening WhatsApp with your booking details!", {
-      description: `${trip.title} — we'll confirm your pick-up shortly.`,
+      description: `${trip.title} for ${guests} ${guests === 1 ? "guest" : "guests"}.`,
     });
     resetForm();
     onClose();
   };
+
+  const totalEstimate = trip ? `€${trip.price.amount * guests}` : "";
 
   return (
     <Modal open={Boolean(trip)} onClose={handleClose} title={trip ? `Book ${trip.title}` : "Book Trip"} size="md">
@@ -101,6 +109,47 @@ export function BookingModal({ trip, onClose }: BookingModalProps) {
           </div>
 
           <form onSubmit={handleSubmit} noValidate className="space-y-4 px-6 py-5">
+            {/* Number of Guests Stepper */}
+            <div className="flex items-center justify-between gap-4 rounded-2xl border border-sea-900/10 bg-sea-50/60 px-4 py-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-sea-600 shadow-xs">
+                  <UsersIcon className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-ink-900">Number of Guests</p>
+                  <p className="text-xs text-ink-500">
+                    Estimated total: <strong className="text-coral-600">{totalEstimate}</strong>
+                  </p>
+                </div>
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-sea-900/10 bg-white p-1 shadow-xs">
+                <button
+                  type="button"
+                  aria-label="Decrease guests"
+                  disabled={guests <= 1}
+                  onClick={() => setGuests((g) => Math.max(1, g - 1))}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-sand-100 text-base font-bold text-ink-900 transition hover:bg-sea-100 hover:text-sea-800 disabled:opacity-40"
+                >
+                  −
+                </button>
+                <span
+                  aria-live="polite"
+                  className="min-w-[2ch] text-center text-sm font-extrabold text-ink-900"
+                >
+                  {guests}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Increase guests"
+                  disabled={guests >= 20}
+                  onClick={() => setGuests((g) => Math.min(20, g + 1))}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-sea-500 text-base font-bold text-white transition hover:bg-sea-600 disabled:opacity-40"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
             <div>
               <label htmlFor="book-name" className="block text-sm font-medium text-ink-900">
                 Full Name <span className="text-coral-500">*</span>
@@ -224,12 +273,27 @@ export function BookingModal({ trip, onClose }: BookingModalProps) {
               </div>
             </div>
 
+            <div>
+              <label htmlFor="book-notes" className="block text-sm font-medium text-ink-900">
+                Extra Notes{" "}
+                <span className="text-xs font-normal text-ink-500">(optional)</span>
+              </label>
+              <textarea
+                id="book-notes"
+                rows={3}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Preferred date, dietary requests, children ages, or questions..."
+                className="mt-1.5 w-full rounded-xl border border-ink-300/60 bg-white px-3.5 py-2.5 text-sm text-ink-900 transition outline-none focus:border-sea-500 focus:ring-2 focus:ring-sea-500/20"
+              />
+            </div>
+
             <button
               type="submit"
               className="mt-2 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-coral-500 px-6 text-sm font-semibold text-white shadow-md transition hover:bg-coral-600 active:scale-[0.99]"
             >
               <WhatsAppIcon className="h-5 w-5" />
-              <span>Send Booking on WhatsApp</span>
+              <span>Send Booking on WhatsApp ({totalEstimate})</span>
             </button>
             <p className="text-center text-xs text-ink-500">
               No upfront payment required. Your message opens directly in WhatsApp.

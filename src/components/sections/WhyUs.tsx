@@ -62,14 +62,18 @@ export function WhyUs() {
       aria-labelledby="why-us-heading"
       className="relative overflow-hidden bg-sand-100 py-16 sm:py-24"
     >
-      {/* Subtle decorative coastal glow & wave pattern */}
-      <div
+      {/* Floating decorative coastal blobs */}
+      <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-sea-300/20 blur-3xl"
+        animate={{ y: [0, -18, 0], x: [0, 10, 0] }}
+        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-sea-300/25 blur-3xl"
       />
-      <div
+      <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-sun-300/25 blur-3xl"
+        animate={{ y: [0, 18, 0], x: [0, -12, 0] }}
+        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-sun-300/30 blur-3xl"
       />
       <svg
         aria-hidden="true"
@@ -82,7 +86,13 @@ export function WhyUs() {
       </svg>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.45 }}
+          className="mx-auto max-w-2xl text-center"
+        >
           <span className="text-xs font-bold tracking-widest text-sea-600 uppercase">
             Why Discover Hurghada
           </span>
@@ -96,7 +106,7 @@ export function WhyUs() {
             From your morning pick-up to your sunset sail back to the marina, every
             detail is organized by a local team based right here in Hurghada.
           </p>
-        </div>
+        </motion.div>
 
         <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {REASONS.map((reason, idx) => {
@@ -104,14 +114,21 @@ export function WhyUs() {
             return (
               <motion.div
                 key={reason.title}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.35, delay: idx * 0.05 }}
-                className="rounded-3xl border border-sea-900/10 bg-white/95 p-6 shadow-[var(--shadow-card)] backdrop-blur-xs"
+                initial={{ opacity: 0, y: 24, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                whileHover={{ y: -5 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: 0.4,
+                  delay: idx * 0.06,
+                  type: "spring",
+                  stiffness: 260,
+                  damping: 22,
+                }}
+                className="group rounded-3xl border border-sea-900/10 bg-white/95 p-6 shadow-[var(--shadow-card)] backdrop-blur-xs transition-shadow hover:shadow-[var(--shadow-card-hover)]"
               >
                 <span
-                  className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl ${reason.accent}`}
+                  className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 ${reason.accent}`}
                 >
                   <Icon className="h-6 w-6" />
                 </span>

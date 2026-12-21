@@ -17,77 +17,102 @@ export function ImageBanner() {
     target: containerRef,
     offset: ["start end", "end start"],
   });
-  const imageY = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"]);
+  const imageY = useTransform(scrollYProgress, [0, 1], ["-12%", "12%"]);
+  const imageScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.08, 1.02, 1.08]);
 
   return (
     <section
       ref={containerRef}
       id="experience"
       aria-labelledby="experience-heading"
-      className="relative isolate flex min-h-[56vh] items-center overflow-hidden bg-sea-950 py-20 sm:py-28"
+      className="relative isolate flex min-h-[58vh] items-center overflow-hidden bg-sea-950 py-20 sm:py-28"
     >
       <motion.div
-        style={{ y: imageY }}
-        className="pointer-events-none absolute -inset-y-12 inset-x-0 -z-10"
+        style={{ y: imageY, scale: imageScale }}
+        className="pointer-events-none absolute -inset-y-16 inset-x-0 -z-10"
       >
         <Image
           src="/images/sections/banner.jpg"
-          alt="Crystal-clear Red Sea coastline and desert horizon near Hurghada"
+          alt="Snorkelers swimming in vivid turquoise Red Sea water beside a white yacht and Giftun Island in Hurghada"
           fill
           sizes="100vw"
           quality={85}
           className="object-cover object-center"
         />
       </motion.div>
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-sea-950/90 via-sea-950/65 to-sea-950/45" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-sea-950/90 via-sea-950/65 to-sea-900/25" />
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.45 }}
-          className="max-w-3xl"
-        >
-          <span className="inline-block rounded-full bg-sun-400/20 px-3.5 py-1 text-xs font-bold tracking-widest text-sun-300 uppercase backdrop-blur-xs">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="max-w-3xl">
+          <motion.span
+            initial={{ opacity: 0, x: -16 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.4 }}
+            className="inline-block rounded-full bg-sun-400/25 px-3.5 py-1 text-xs font-bold tracking-widest text-sun-300 uppercase backdrop-blur-xs"
+          >
             The Red Sea &amp; Beyond
-          </span>
-          <h2
+          </motion.span>
+          <motion.h2
             id="experience-heading"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.45, delay: 0.08 }}
             className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-5xl"
           >
             Explore. Relax. Enjoy.
-          </h2>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-sand-100/90 sm:text-lg">
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.45, delay: 0.16 }}
+            className="mt-4 max-w-2xl text-base leading-relaxed text-sand-100/95 sm:text-lg"
+          >
             Drift over colorful coral gardens in the morning, unwind on powdery white
             island sand by midday, and watch the Eastern Desert glow gold at sunset.
             Hurghada brings together sea, sand, and five millennia of Egyptian history
             in one unforgettable holiday.
-          </p>
+          </motion.p>
 
-          <div className="mt-8 grid max-w-xl grid-cols-3 gap-4 rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md">
-            {HIGHLIGHTS.map((item) => (
-              <div key={item.label}>
+          <div className="mt-8 grid max-w-xl grid-cols-3 gap-3 sm:gap-4">
+            {HIGHLIGHTS.map((item, idx) => (
+              <motion.div
+                key={item.label}
+                initial={{ opacity: 0, y: 20, scale: 0.94 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                whileHover={{ y: -4, scale: 1.03 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.4, delay: 0.22 + idx * 0.08 }}
+                className="rounded-2xl border border-white/20 bg-white/12 p-4 backdrop-blur-md"
+              >
                 <p className="text-xl font-extrabold text-sun-300 sm:text-2xl">
                   {item.value}
                 </p>
-                <p className="mt-0.5 text-xs text-sand-100/85 sm:text-sm">
+                <p className="mt-0.5 text-xs text-sand-100/90 sm:text-sm">
                   {item.label}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
 
-          <div className="mt-7">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.45, delay: 0.38 }}
+            className="mt-7"
+          >
             <a
               href="#trips"
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-sea-900 shadow-lg transition hover:bg-sand-100"
+              className="group inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-sea-900 shadow-lg transition hover:bg-sand-100 active:scale-[0.98]"
             >
               <span>Find Your Trip</span>
-              <ArrowRightIcon className="h-4 w-4" />
+              <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </a>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Roboto } from "next/font/google";
 import { Toaster } from "sonner";
+import { MotionShell } from "@/components/ui/MotionShell";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
@@ -77,7 +78,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col bg-sand-50 text-ink-900">
-        {children}
+        <MotionShell>{children}</MotionShell>
         <Toaster position="bottom-right" richColors closeButton />
       </body>
     </html>

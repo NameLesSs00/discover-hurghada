@@ -16,10 +16,12 @@ export function TripCard({ trip, onBook, onViewDetails }: TripCardProps) {
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.96 }}
-      transition={{ duration: 0.25 }}
+      initial={{ opacity: 0, y: 24, scale: 0.98 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.15 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      whileHover={{ y: -6 }}
+      transition={{ type: "spring", stiffness: 260, damping: 24 }}
       className="group flex flex-col overflow-hidden rounded-3xl border border-sea-900/10 bg-white shadow-[var(--shadow-card)] transition-shadow duration-300 hover:shadow-[var(--shadow-card-hover)]"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-sea-950">
@@ -28,9 +30,9 @@ export function TripCard({ trip, onBook, onViewDetails }: TripCardProps) {
           alt={trip.title}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-900/55 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink-900/60 via-transparent to-transparent" />
 
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-sea-700 shadow-xs backdrop-blur-xs">
@@ -43,7 +45,7 @@ export function TripCard({ trip, onBook, onViewDetails }: TripCardProps) {
           )}
         </div>
 
-        <div className="absolute right-3 bottom-3 rounded-2xl bg-white/95 px-3 py-1.5 text-right shadow-md backdrop-blur-xs">
+        <div className="absolute right-3 bottom-3 rounded-2xl bg-white/95 px-3 py-1.5 text-right shadow-md backdrop-blur-xs transition-transform duration-300 group-hover:scale-105">
           <span className="block text-[10px] font-medium text-ink-500 uppercase">From</span>
           <span className="text-lg font-extrabold leading-none text-coral-600">
             {formatPrice(trip.price)}
@@ -76,11 +78,11 @@ export function TripCard({ trip, onBook, onViewDetails }: TripCardProps) {
           {trip.shortDescription}
         </p>
 
-        <div className="mt-5 grid grid-cols-1 gap-2.5 pt-4 border-t border-sea-900/10 sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-2.5 border-t border-sea-900/10 pt-4 sm:grid-cols-2">
           <button
             type="button"
             onClick={() => onBook(trip)}
-            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-coral-500 px-4 text-xs font-semibold text-white shadow-xs transition hover:bg-coral-600 active:scale-[0.98]"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-coral-500 px-4 text-xs font-semibold text-white shadow-xs transition hover:bg-coral-600 active:scale-[0.97]"
           >
             <WhatsAppIcon className="h-4 w-4 shrink-0" />
             <span>Book on WhatsApp</span>
@@ -88,7 +90,7 @@ export function TripCard({ trip, onBook, onViewDetails }: TripCardProps) {
           <button
             type="button"
             onClick={() => onViewDetails(trip)}
-            className="inline-flex h-11 items-center justify-center rounded-full border border-sea-500/40 bg-sea-50/50 px-4 text-xs font-semibold text-sea-700 transition hover:border-sea-600 hover:bg-sea-500 hover:text-white active:scale-[0.98]"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-sea-500/40 bg-sea-50/50 px-4 text-xs font-semibold text-sea-700 transition hover:border-sea-600 hover:bg-sea-500 hover:text-white active:scale-[0.97]"
           >
             View Trip Details
           </button>

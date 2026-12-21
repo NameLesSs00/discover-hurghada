@@ -70,7 +70,7 @@ export default function HomePage() {
         <Trips trips={trips} />
         <WhyUs />
         <ImageBanner />
-        <CTA />
+        <CTA trips={trips} />
       </main>
       <Footer />
     </>
