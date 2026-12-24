@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { siteConfig } from "@/lib/site";
 import { generalWhatsappUrl } from "@/lib/whatsapp";
 import { MailIcon, MapPinIcon, PhoneIcon, SocialSvg, WhatsAppIcon } from "@/components/ui/Icons";
@@ -9,7 +10,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
-            <a href="#top" className="inline-flex items-center gap-3">
+            <Link href="/" className="inline-flex items-center gap-3">
               <div className="rounded-2xl bg-white p-2 shadow-sm">
                 <Image
                   src="/brand/logo-full.png"
@@ -19,10 +20,10 @@ export function Footer() {
                   className="h-20 w-auto object-contain"
                 />
               </div>
-            </a>
+            </Link>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-sand-200/80">
-              Handpicked Hurghada excursions across the Red Sea islands, coral reefs,
-              Eastern Desert, and ancient Egypt — with free hotel pick-up and instant
+              Handpicked Hurghada experiences across ancient Egypt, desert safaris,
+              Cleopatra Spa wellness, and private airport transfers — with instant
               local support on WhatsApp.
             </p>
             <div className="mt-5 flex flex-col gap-2 text-sm text-sand-200/85">
@@ -54,12 +55,12 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               {siteConfig.nav.map((item) => (
                 <li key={item.href}>
-                  <a
-                    href={item.href}
+                  <Link
+                    href={`/${item.href}`}
                     className="text-sand-200/80 transition hover:text-sun-400"
                   >
                     {item.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
               <li>

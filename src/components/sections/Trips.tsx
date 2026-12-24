@@ -6,7 +6,6 @@ import type { Trip, TripCategory } from "@/types/trip";
 import { tripCategories } from "@/lib/trips";
 import { TripCard } from "@/components/trips/TripCard";
 import { BookingModal } from "@/components/trips/BookingModal";
-import { TripDetailsModal } from "@/components/trips/TripDetailsModal";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/Icons";
 
 type FilterValue = "All" | TripCategory;
@@ -19,7 +18,6 @@ interface TripsProps {
 export function Trips({ trips }: TripsProps) {
   const [activeFilter, setActiveFilter] = useState<FilterValue>("All");
   const [bookingTrip, setBookingTrip] = useState<Trip | null>(null);
-  const [detailsTrip, setDetailsTrip] = useState<Trip | null>(null);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(true);
 
@@ -129,8 +127,9 @@ export function Trips({ trips }: TripsProps) {
               Popular Hurghada Trips
             </h2>
             <p className="mt-2 text-sm text-ink-700 sm:text-base">
-              Choose an island escape, snorkeling adventure, desert safari, or historic
-              day tour. Tap any trip for full details or book instantly on WhatsApp.
+              Choose from Overday Cairo, Overday Luxor, Cleopatra Spa, airport
+              transfers, or desert safaris. Tap any option for full details or book
+              instantly on WhatsApp.
             </p>
           </div>
 
@@ -230,7 +229,6 @@ export function Trips({ trips }: TripsProps) {
                   <TripCard
                     trip={trip}
                     onBook={setBookingTrip}
-                    onViewDetails={setDetailsTrip}
                   />
                 </div>
               ))}
@@ -240,10 +238,6 @@ export function Trips({ trips }: TripsProps) {
       </div>
 
       <BookingModal trip={bookingTrip} onClose={() => setBookingTrip(null)} />
-      <TripDetailsModal
-        trip={detailsTrip}
-        onClose={() => setDetailsTrip(null)}
-      />
     </section>
   );
 }

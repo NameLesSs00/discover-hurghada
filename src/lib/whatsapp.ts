@@ -26,7 +26,9 @@ export const generalWhatsappUrl = whatsappUrl(
 export function buildBookingMessage(trip: Trip, details: BookingDetails): string {
   const guestCount = Math.max(1, details.guests ?? 1);
   const symbol = trip.price.currency === "EUR" ? "€" : trip.price.currency;
-  const total = `${symbol}${trip.price.amount * guestCount}`;
+  const totalAmount =
+    trip.price.unit === "transfer" ? trip.price.amount : trip.price.amount * guestCount;
+  const total = `${symbol}${totalAmount}`;
 
   const lines = [
     "Hello Discover Hurghada! I would like to book a trip.",

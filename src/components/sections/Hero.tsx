@@ -79,8 +79,8 @@ export function Hero() {
             transition={{ duration: 0.5, delay: 0.16, ease: "easeOut" }}
             className="mt-3 text-base leading-relaxed text-sand-100/90 sm:text-lg"
           >
-            Island hopping, coral reef snorkeling, desert safaris, and iconic day trips
-            to Luxor and Cairo — curated by locals in Hurghada.
+            Overday Cairo &amp; Luxor tours, Cleopatra Spa wellness rituals, private
+            airport transfers, and desert safaris — curated by locals in Hurghada.
           </motion.p>
 
           <motion.div

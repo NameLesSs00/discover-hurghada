@@ -6,7 +6,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 
 const HIGHLIGHTS = [
-  { value: "12+", label: "Curated Excursions" },
+  { value: "6", label: "Curated Experiences" },
   { value: "320+", label: "Sunny Days a Year" },
   { value: "4.9 / 5", label: "Traveler Rating" },
 ];
@@ -70,10 +70,9 @@ export function ImageBanner() {
             transition={{ duration: 0.45, delay: 0.16 }}
             className="mt-4 max-w-2xl text-base leading-relaxed text-sand-100/95 sm:text-lg"
           >
-            Drift over colorful coral gardens in the morning, unwind on powdery white
-            island sand by midday, and watch the Eastern Desert glow gold at sunset.
-            Hurghada brings together sea, sand, and five millennia of Egyptian history
-            in one unforgettable holiday.
+            Stand before the Pyramids and temples of Luxor, unwind with a royal
+            Cleopatra hammam and massage, arrive smoothly with private airport
+            transfers, or watch the Eastern Desert glow gold on safari.
           </motion.p>
 
           <div className="mt-8 grid max-w-xl grid-cols-3 gap-3 sm:gap-4">

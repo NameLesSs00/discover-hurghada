@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import type { Trip } from "@/types/trip";
 import { bookingWhatsappUrl } from "@/lib/whatsapp";
@@ -21,6 +21,7 @@ interface BookingFormProps {
   idPrefix?: string;
   onSuccess?: () => void;
   compact?: boolean;
+  layout?: "grid" | "stacked";
 }
 
 export function BookingForm({
@@ -28,11 +29,11 @@ export function BookingForm({
   idPrefix = "book",
   onSuccess,
   compact = true,
+  layout = "grid",
 }: BookingFormProps) {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [tripDate, setTripDate] = useState("");
-  const [minDate, setMinDate] = useState("");
   const [guests, setGuests] = useState(2);
   const [email, setEmail] = useState("");
   const [pickupLocation, setPickupLocation] = useState("");
@@ -46,11 +47,11 @@ export function BookingForm({
     email?: string;
   }>({});
 
-  useEffect(() => {
-    setMinDate(getTomorrowIso());
-  }, []);
-
-  const totalEstimate = `€${trip.price.amount * guests}`;
+  const isTransfer = trip.price.unit === "transfer";
+  const maxGuests = isTransfer ? 4 : 20;
+  const totalEstimate = isTransfer
+    ? `€${trip.price.amount}`
+    : `€${trip.price.amount * guests}`;
 
   const resetForm = () => {
     setFullName("");
@@ -77,7 +78,7 @@ export function BookingForm({
     const trimmedName = fullName.trim();
     const trimmedPhone = phone.trim();
     const trimmedEmail = email.trim();
-    const earliestDate = minDate || getTomorrowIso();
+    const earliestDate = getTomorrowIso();
 
     if (trimmedName.length < 2) {
       nextErrors.fullName = "Required (min 2 letters).";
@@ -125,19 +126,30 @@ export function BookingForm({
   const inputError =
     "mt-1 h-9.5 w-full rounded-xl border border-coral-500 bg-coral-50/40 px-3 text-sm text-ink-900 transition outline-none focus:ring-2 focus:ring-coral-500/20";
 
+  const isStacked = layout === "stacked";
+  const twoCol = isStacked
+    ? "grid grid-cols-1 gap-2.5"
+    : "grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:items-end";
+  const hotelRow = isStacked
+    ? "grid grid-cols-1 gap-2.5"
+    : "grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:items-end";
+
   return (
     <form onSubmit={handleSubmit} noValidate className={compact ? "space-y-3" : "space-y-4"}>
       {/* Guests stepper + Trip Date (matching symmetrical cards) */}
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+      <div className={twoCol}>
         <div className="flex items-center justify-between gap-3 rounded-xl border border-sea-900/10 bg-sea-50/70 px-3.5 py-2.5">
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-sea-600 shadow-2xs">
               <UsersIcon className="h-4 w-4" />
             </span>
-            <div className="leading-tight">
-              <p className="text-xs font-semibold text-ink-900">Guests</p>
+            <div className="min-w-0 leading-tight">
+              <p className="text-xs font-semibold text-ink-900">
+                {isTransfer ? "Passengers" : "Guests"}
+              </p>
               <p className="text-[11px] text-ink-500">
-                Total: <strong className="text-coral-600">{totalEstimate}</strong>
+                {isTransfer ? "Flat rate: " : "Total: "}
+                <strong className="text-coral-600">{totalEstimate}</strong>
               </p>
             </div>
           </div>
@@ -160,8 +172,8 @@ export function BookingForm({
             <button
               type="button"
               aria-label="Increase guests"
-              disabled={guests >= 20}
-              onClick={() => setGuests((g) => Math.min(20, g + 1))}
+              disabled={guests >= maxGuests}
+              onClick={() => setGuests((g) => Math.min(maxGuests, g + 1))}
               className="flex h-7 w-7 items-center justify-center rounded-full bg-sea-500 text-sm font-bold text-white transition hover:bg-sea-600 disabled:opacity-40"
             >
               +
@@ -183,7 +195,7 @@ export function BookingForm({
       </div>
 
       {/* Name + Phone */}
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+      <div className={twoCol}>
         <div>
           <label htmlFor={`${idPrefix}-name`} className="block text-xs font-semibold text-ink-900">
             Full Name <span className="text-coral-500">*</span>
@@ -230,7 +242,7 @@ export function BookingForm({
       </div>
 
       {/* Email + Pick-Up */}
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+      <div className={twoCol}>
         <div>
           <label htmlFor={`${idPrefix}-email`} className="block text-xs font-semibold text-ink-900">
             Email <span className="font-normal text-ink-500">(optional)</span>
@@ -268,8 +280,8 @@ export function BookingForm({
       </div>
 
       {/* Hotel + Room */}
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-        <div className="sm:col-span-2">
+      <div className={hotelRow}>
+        <div className={isStacked ? "" : "sm:col-span-2"}>
           <label htmlFor={`${idPrefix}-hotel`} className="block text-xs font-semibold text-ink-900">
             Hotel Name <span className="font-normal text-ink-500">(optional)</span>
           </label>
@@ -314,10 +326,12 @@ export function BookingForm({
 
       <button
         type="submit"
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-5 text-sm font-semibold text-white shadow-md transition hover:bg-whatsapp-hover active:scale-[0.99]"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-4 py-2.5 text-center text-xs font-semibold leading-tight text-white shadow-md transition hover:bg-whatsapp-hover active:scale-[0.99] sm:px-5 sm:text-sm"
       >
-        <WhatsAppIcon className="h-4.5 w-4.5" />
-        <span>Send Booking on WhatsApp ({totalEstimate})</span>
+        <WhatsAppIcon className="h-4 w-4 shrink-0 sm:h-4.5 sm:w-4.5" />
+        <span className="whitespace-nowrap">
+          Book on WhatsApp ({totalEstimate})
+        </span>
       </button>
       <p className="text-center text-[11px] text-ink-500">
         No upfront payment required. Opens directly in WhatsApp.

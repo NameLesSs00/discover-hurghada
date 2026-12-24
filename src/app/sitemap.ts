@@ -6,7 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: siteConfig.url,
-      lastModified: "2026-12-21",
+      lastModified: "2026-12-24",
       changeFrequency: "weekly",
       priority: 1,
       images: [
@@ -17,5 +17,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ...trips.map((trip) => `${siteConfig.url}${trip.images[0]}`),
       ],
     },
+    ...trips.map((trip) => ({
+      url: `${siteConfig.url}/trips/${trip.slug}`,
+      lastModified: "2026-12-24",
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+      images: trip.images.map((img) => `${siteConfig.url}${img}`),
+    })),
   ];
 }

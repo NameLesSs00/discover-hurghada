@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "@/components/ui/Icons";
 
@@ -32,8 +32,72 @@ export function Gallery({ images, title }: GalleryProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const [origin, setOrigin] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
+  const [thumbOffset, setThumbOffset] = useState(0);
+  const [maxThumbOffset, setMaxThumbOffset] = useState(0);
+  const thumbViewportRef = useRef<HTMLDivElement>(null);
+  const thumbTrackRef = useRef<HTMLDivElement>(null);
+  const isDraggingRef = useRef(false);
 
   const safeIndex = images.length > 0 ? index % images.length : 0;
+  const canScrollLeft = thumbOffset > 2;
+  const canScrollRight = thumbOffset < maxThumbOffset - 2;
+
+  const clampOffset = (value: number) => Math.min(maxThumbOffset, Math.max(0, value));
+
+  const scrollThumbsBy = (direction: "prev" | "next") => {
+    const viewportWidth = thumbViewportRef.current?.clientWidth ?? 300;
+    const step = Math.round(viewportWidth * 0.55);
+    setThumbOffset((current) =>
+      clampOffset(direction === "next" ? current + step : current - step),
+    );
+  };
+
+  const handleThumbWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (maxThumbOffset <= 0) return;
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (delta === 0) return;
+    e.preventDefault();
+    setThumbOffset((current) => clampOffset(current + delta));
+  };
+
+  useEffect(() => {
+    const measure = () => {
+      const viewport = thumbViewportRef.current;
+      const track = thumbTrackRef.current;
+      if (!viewport || !track) return;
+      const nextMax = Math.max(0, track.scrollWidth - viewport.clientWidth);
+      setMaxThumbOffset(nextMax);
+      setThumbOffset((current) => Math.min(nextMax, Math.max(0, current)));
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    if (thumbViewportRef.current) observer.observe(thumbViewportRef.current);
+    if (thumbTrackRef.current) observer.observe(thumbTrackRef.current);
+    return () => observer.disconnect();
+  }, [images.length]);
+
+  useEffect(() => {
+    const viewport = thumbViewportRef.current;
+    const track = thumbTrackRef.current;
+    if (!viewport || !track) return;
+    const activeThumb = track.children[safeIndex] as HTMLElement | undefined;
+    if (!activeThumb) return;
+
+    const thumbLeft = activeThumb.offsetLeft;
+    const thumbRight = thumbLeft + activeThumb.offsetWidth;
+    const visibleWidth = viewport.clientWidth;
+
+    setThumbOffset((current) => {
+      if (thumbLeft < current) {
+        return Math.max(0, thumbLeft);
+      }
+      if (thumbRight > current + visibleWidth) {
+        return Math.min(maxThumbOffset, thumbRight - visibleWidth);
+      }
+      return current;
+    });
+  }, [safeIndex, maxThumbOffset]);
 
   const resetZoom = () => {
     setZoomed(false);
@@ -181,32 +245,94 @@ export function Gallery({ images, title }: GalleryProps) {
         )}
       </div>
 
-      {/* Thumbnails (same cached URLs) */}
+      {/* Thumbnails (Framer Motion animated horizontal track) */}
       {images.length > 1 && (
-        <div className="grid grid-cols-4 gap-2 sm:gap-3">
-          {images.map((src, i) => (
-            <button
-              key={`thumb-${src}-${i}`}
-              type="button"
-              onClick={() => setIndex(i)}
-              aria-label={`View photo ${i + 1}`}
-              aria-current={i === safeIndex ? "true" : undefined}
-              className={`relative aspect-[16/10] w-full overflow-hidden rounded-xl border-2 bg-sea-950 transition ${
-                i === safeIndex
-                  ? "border-sea-500 opacity-100 ring-2 ring-sea-500/30"
-                  : "border-transparent opacity-65 hover:opacity-100"
-              }`}
+        <div className="relative flex items-center gap-0 sm:gap-2">
+          <button
+            type="button"
+            disabled={!canScrollLeft}
+            onClick={() => scrollThumbsBy("prev")}
+            aria-label="Scroll thumbnails left"
+            className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border transition active:scale-95 sm:flex ${
+              canScrollLeft
+                ? "border-sea-900/15 bg-white text-ink-900 shadow-xs hover:bg-sea-50"
+                : "border-sea-900/10 bg-sand-100 text-ink-300 opacity-50"
+            }`}
+          >
+            <ChevronLeftIcon className="h-4 w-4" />
+          </button>
+
+          <div
+            ref={thumbViewportRef}
+            onWheel={handleThumbWheel}
+            className="min-w-0 flex-1 overflow-hidden py-1"
+          >
+            <motion.div
+              ref={thumbTrackRef}
+              drag={maxThumbOffset > 0 ? "x" : false}
+              dragConstraints={{ left: -maxThumbOffset, right: 0 }}
+              dragElastic={0.08}
+              onDragStart={() => {
+                isDraggingRef.current = true;
+              }}
+              onDragEnd={(_, info) => {
+                setThumbOffset((current) =>
+                  clampOffset(current - info.offset.x),
+                );
+                window.setTimeout(() => {
+                  isDraggingRef.current = false;
+                }, 50);
+              }}
+              animate={{ x: -thumbOffset }}
+              transition={{ type: "spring", stiffness: 320, damping: 34, mass: 0.8 }}
+              className={`flex gap-2 sm:gap-3 ${maxThumbOffset > 0 ? "cursor-grab active:cursor-grabbing" : ""}`}
             >
-              <img
-                src={src}
-                alt={`${title} thumbnail ${i + 1}`}
-                loading="eager"
-                decoding="async"
-                draggable={false}
-                className="pointer-events-none h-full w-full select-none object-cover object-center"
-              />
-            </button>
-          ))}
+              {images.map((src, i) => {
+                const isActive = i === safeIndex;
+                return (
+                  <motion.button
+                    key={`thumb-${src}-${i}`}
+                    type="button"
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() => {
+                      if (isDraggingRef.current) return;
+                      setIndex(i);
+                    }}
+                    aria-label={`View photo ${i + 1}`}
+                    aria-current={isActive ? "true" : undefined}
+                    className={`relative aspect-[16/10] w-[calc((100%-1rem)/3)] shrink-0 overflow-hidden rounded-xl border-2 bg-sea-950 transition sm:w-[calc((100%-2.25rem)/4)] ${
+                      isActive
+                        ? "border-sea-500 opacity-100 ring-2 ring-sea-500/30"
+                        : "border-transparent opacity-65 hover:opacity-100"
+                    }`}
+                  >
+                    <img
+                      src={src}
+                      alt={`${title} thumbnail ${i + 1}`}
+                      loading="eager"
+                      decoding="async"
+                      draggable={false}
+                      className="pointer-events-none h-full w-full select-none object-cover object-center"
+                    />
+                  </motion.button>
+                );
+              })}
+            </motion.div>
+          </div>
+
+          <button
+            type="button"
+            disabled={!canScrollRight}
+            onClick={() => scrollThumbsBy("next")}
+            aria-label="Scroll thumbnails right"
+            className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border transition active:scale-95 sm:flex ${
+              canScrollRight
+                ? "border-sea-900/15 bg-white text-ink-900 shadow-xs hover:bg-sea-50"
+                : "border-sea-900/10 bg-sand-100 text-ink-300 opacity-50"
+            }`}
+          >
+            <ChevronRightIcon className="h-4 w-4" />
+          </button>
         </div>
       )}
 

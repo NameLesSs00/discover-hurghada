@@ -63,33 +63,39 @@ export function DatePicker({
   error,
 }: DatePickerProps) {
   const [open, setOpen] = useState(false);
-  const [tomorrowIso, setTomorrowIso] = useState("");
+  const [tomorrowInfo, setTomorrowInfo] = useState<{
+    iso: string;
+    year: number;
+    month: number;
+  } | null>(null);
   const [viewYear, setViewYear] = useState<number>(2026);
   const [viewMonth, setViewMonth] = useState<number>(11);
-  const [minYearMonth, setMinYearMonth] = useState<{ year: number; month: number }>({
-    year: 2026,
-    month: 11,
-  });
 
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const tomorrow = new Date();
-    tomorrow.setHours(0, 0, 0, 0);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const tIso = toIso(tomorrow);
-    setTomorrowIso(tIso);
-    setMinYearMonth({ year: tomorrow.getFullYear(), month: tomorrow.getMonth() });
+  const tomorrowIso = tomorrowInfo?.iso ?? "";
+  const minYearMonth = tomorrowInfo
+    ? { year: tomorrowInfo.year, month: tomorrowInfo.month }
+    : { year: 2026, month: 11 };
 
-    const selected = parseIso(value);
-    if (selected) {
-      setViewYear(selected.getFullYear());
-      setViewMonth(selected.getMonth());
-    } else {
-      setViewYear(tomorrow.getFullYear());
-      setViewMonth(tomorrow.getMonth());
+  const handleToggle = () => {
+    if (!open) {
+      const tomorrow = new Date();
+      tomorrow.setHours(0, 0, 0, 0);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const nextTomorrow = {
+        iso: toIso(tomorrow),
+        year: tomorrow.getFullYear(),
+        month: tomorrow.getMonth(),
+      };
+      setTomorrowInfo(nextTomorrow);
+
+      const selected = parseIso(value);
+      setViewYear(selected ? selected.getFullYear() : nextTomorrow.year);
+      setViewMonth(selected ? selected.getMonth() : nextTomorrow.month);
     }
-  }, [value]);
+    setOpen((o) => !o);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -163,7 +169,7 @@ export function DatePicker({
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={handleToggle}
         className={`flex w-full items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition ${
           error
             ? "border-coral-500 bg-coral-50/50"
@@ -206,7 +212,7 @@ export function DatePicker({
             transition={{ duration: 0.16, ease: "easeOut" }}
             role="dialog"
             aria-label="Choose trip date"
-            className="absolute right-0 z-50 mt-2 w-[290px] rounded-2xl border border-sea-900/10 bg-white p-4 shadow-2xl sm:w-[300px]"
+            className="absolute inset-x-0 z-50 mt-2 w-full rounded-2xl border border-sea-900/10 bg-white p-3 shadow-2xl sm:left-auto sm:right-0 sm:w-[300px] sm:p-4"
           >
             {/* Header */}
             <div className="flex items-center justify-between gap-2 pb-3">
@@ -249,7 +255,7 @@ export function DatePicker({
             {/* Days grid */}
             <div className="grid grid-cols-7 gap-1 text-center">
               {calendarCells.map((cell, i) => {
-                if (!cell) return <span key={`empty-${i}`} className="h-9 w-9" />;
+                if (!cell) return <span key={`empty-${i}`} className="h-8 w-full sm:h-9" />;
                 const isSelected = cell.iso === value;
                 const isTomorrow = cell.iso === tomorrowIso;
                 return (
@@ -258,7 +264,7 @@ export function DatePicker({
                     type="button"
                     disabled={cell.disabled}
                     onClick={() => selectDate(cell.iso)}
-                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold transition ${
+                    className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold transition sm:h-9 sm:w-9 ${
                       isSelected
                         ? "bg-sea-600 font-bold text-white shadow-sm"
                         : cell.disabled

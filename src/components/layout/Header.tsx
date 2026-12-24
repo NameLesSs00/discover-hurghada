@@ -2,12 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { siteConfig } from "@/lib/site";
 import { generalWhatsappUrl } from "@/lib/whatsapp";
 import { MenuIcon, WhatsAppIcon, XIcon } from "@/components/ui/Icons";
 
 export function Header() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("#trips");
@@ -20,6 +24,7 @@ export function Header() {
   }, []);
 
   useEffect(() => {
+    if (!isHome) return;
     const sectionIds = siteConfig.nav.map((item) => item.href.replace("#", ""));
     const elements = sectionIds
       .map((id) => document.getElementById(id))
@@ -40,12 +45,14 @@ export function Header() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [isHome]);
 
   const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
     setMobileOpen(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (isHome) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   return (
@@ -57,11 +64,11 @@ export function Header() {
       }`}
     >
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a
-          href="#top"
+        <Link
+          href="/"
           onClick={handleLogoClick}
           className="flex items-center gap-2.5 focus:outline-none"
-          aria-label={`${siteConfig.name} — Back to top`}
+          aria-label={`${siteConfig.name} — Home`}
         >
           <Image
             src="/brand/logo-mark.png"
@@ -79,15 +86,16 @@ export function Header() {
               HURGHADA
             </span>
           </div>
-        </a>
+        </Link>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
           {siteConfig.nav.map((item) => {
-            const isActive = activeSection === item.href;
+            const isActive = isHome && activeSection === item.href;
+            const href = isHome ? item.href : `/${item.href}`;
             return (
-              <a
+              <Link
                 key={item.href}
-                href={item.href}
+                href={href}
                 className={`rounded-full px-4 py-2 text-sm font-medium transition ${
                   isActive
                     ? "bg-sea-50 text-sea-700"
@@ -95,7 +103,7 @@ export function Header() {
                 }`}
               >
                 {item.label}
-              </a>
+              </Link>
             );
           })}
         </nav>
@@ -134,20 +142,23 @@ export function Header() {
             aria-label="Mobile navigation"
           >
             <div className="flex flex-col gap-1 px-4 py-3">
-              {siteConfig.nav.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`rounded-xl px-4 py-3 text-base font-medium transition ${
-                    activeSection === item.href
-                      ? "bg-sea-50 text-sea-700"
-                      : "text-ink-700 hover:bg-sand-100"
-                  }`}
-                >
-                  {item.label}
-                </a>
-              ))}
+              {siteConfig.nav.map((item) => {
+                const href = isHome ? item.href : `/${item.href}`;
+                return (
+                  <Link
+                    key={item.href}
+                    href={href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`rounded-xl px-4 py-3 text-base font-medium transition ${
+                      isHome && activeSection === item.href
+                        ? "bg-sea-50 text-sea-700"
+                        : "text-ink-700 hover:bg-sand-100"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </div>
           </motion.nav>
         )}

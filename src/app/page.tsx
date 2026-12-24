@@ -130,7 +130,7 @@ export default function HomePage() {
               price: trip.price.amount,
               priceCurrency: trip.price.currency,
               availability: "https://schema.org/InStock",
-              url: `${siteConfig.url}/#trips`,
+              url: `${siteConfig.url}/trips/${trip.slug}`,
             },
             itinerary: {
               "@type": "ItemList",

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import type { Trip } from "@/types/trip";
 import { formatDuration, formatPrice } from "@/lib/format";
@@ -9,10 +10,11 @@ import { CalendarIcon, ClockIcon, StarIcon, WhatsAppIcon } from "@/components/ui
 interface TripCardProps {
   trip: Trip;
   onBook: (trip: Trip) => void;
-  onViewDetails: (trip: Trip) => void;
 }
 
-export function TripCard({ trip, onBook, onViewDetails }: TripCardProps) {
+export function TripCard({ trip, onBook }: TripCardProps) {
+  const tripHref = `/trips/${trip.slug}`;
+
   return (
     <motion.article
       layout
@@ -23,7 +25,7 @@ export function TripCard({ trip, onBook, onViewDetails }: TripCardProps) {
       transition={{ type: "spring", stiffness: 260, damping: 24 }}
       className="group flex h-full w-full flex-col overflow-hidden rounded-3xl border border-sea-900/10 bg-white shadow-[var(--shadow-card)] transition-shadow duration-300 hover:shadow-[var(--shadow-card-hover)]"
     >
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-sea-950">
+      <Link href={tripHref} className="relative block aspect-[16/10] w-full overflow-hidden bg-sea-950">
         <Image
           src={trip.images[0]}
           alt={trip.title}
@@ -50,7 +52,7 @@ export function TripCard({ trip, onBook, onViewDetails }: TripCardProps) {
             {formatPrice(trip.price)}
           </span>
         </div>
-      </div>
+      </Link>
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-2 text-xs text-ink-500">
@@ -70,9 +72,11 @@ export function TripCard({ trip, onBook, onViewDetails }: TripCardProps) {
           </span>
         </div>
 
-        <h3 className="mt-2.5 text-lg font-bold tracking-tight text-ink-900 transition group-hover:text-sea-700">
-          {trip.title}
-        </h3>
+        <Link href={tripHref} className="mt-2.5 block">
+          <h3 className="text-lg font-bold tracking-tight text-ink-900 transition group-hover:text-sea-700">
+            {trip.title}
+          </h3>
+        </Link>
         <p className="mt-1.5 flex-1 text-sm leading-relaxed text-ink-700">
           {trip.shortDescription}
         </p>
@@ -86,13 +90,12 @@ export function TripCard({ trip, onBook, onViewDetails }: TripCardProps) {
             <WhatsAppIcon className="h-4 w-4 shrink-0" />
             <span>Book on WhatsApp</span>
           </button>
-          <button
-            type="button"
-            onClick={() => onViewDetails(trip)}
+          <Link
+            href={tripHref}
             className="inline-flex h-11 items-center justify-center rounded-full border border-sea-500/40 bg-sea-50/50 px-4 text-xs font-semibold text-sea-700 transition hover:border-sea-600 hover:bg-sea-500 hover:text-white active:scale-[0.97]"
           >
             View Trip Details
-          </button>
+          </Link>
         </div>
       </div>
     </motion.article>
