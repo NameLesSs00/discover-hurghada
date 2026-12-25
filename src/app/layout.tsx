@@ -3,7 +3,9 @@ import { Roboto } from "next/font/google";
 import Script from "next/script";
 import { Toaster } from "sonner";
 import { MotionShell } from "@/components/ui/MotionShell";
+import { WhatsAppIcon } from "@/components/ui/Icons";
 import { siteConfig } from "@/lib/site";
+import { generalWhatsappUrl } from "@/lib/whatsapp";
 import "./globals.css";
 
 const roboto = Roboto({
@@ -108,6 +110,15 @@ function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());`}
         </Script>
         <MotionShell>{children}</MotionShell>
+        <a
+          href={generalWhatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Contact Discover Hurghada on WhatsApp"
+          className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-lg transition hover:bg-whatsapp-hover hover:scale-105 active:scale-95 sm:right-6 sm:bottom-6"
+        >
+          <WhatsAppIcon className="h-7 w-7" />
+        </a>
         <Toaster position="bottom-right" richColors closeButton />
       </body>
     </html>
